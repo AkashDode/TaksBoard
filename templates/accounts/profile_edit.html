@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - BlogTask{% endblock %}
+{% block content %}
+<div class="container" style="max-width:600px;">
+  <div class="page-header">
+    <h1>⚙️ Edit Profile</h1>
+    <p class="subtitle">Update your personal information</p>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:var(--space-8);">
+      <form method="post">
+        {% csrf_token %}
+        <h3 class="font-semibold mb-4" style="color:var(--color-gray-700);">Account Info</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            {{ user_form.first_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            {{ user_form.last_name }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          {{ user_form.email }}
+        </div>
+
+        <div class="divider"></div>
+        <h3 class="font-semibold mb-4" style="color:var(--color-gray-700);">Profile Info</h3>
+
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          {{ profile_form.bio }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          {{ profile_form.location }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Website</label>
+          {{ profile_form.website }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Avatar URL</label>
+          {{ profile_form.avatar_url }}
+          <span class="form-hint">Link to your profile picture (leave blank for auto-generated avatar)</span>
+        </div>
+        <div class="divider"></div>
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+          <a href="{% url 'accounts:profile' user.username %}" class="btn btn-secondary btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

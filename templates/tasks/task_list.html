@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}My Tasks - BlogTask{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header d-flex justify-between align-center">
+    <div>
+      <h1>✅ All Tasks</h1>
+      <p class="subtitle">{{ tasks.count }} task(s) total</p>
+    </div>
+    <a href="{% url 'tasks:task_create' %}" class="btn btn-primary">+ New Task</a>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <form method="get" class="d-flex gap-3" style="flex:1;flex-wrap:wrap;">
+      <div class="search-bar" style="flex:1;min-width:200px;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search tasks...">
+        <button type="submit">🔍</button>
+      </div>
+      <select name="status" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="todo" {% if status_filter == 'todo' %}selected{% endif %}>📋 To Do</option>
+        <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>⚡ In Progress</option>
+        <option value="review" {% if status_filter == 'review' %}selected{% endif %}>👀 In Review</option>
+        <option value="done" {% if status_filter == 'done' %}selected{% endif %}>✅ Done</option>
+      </select>
+      <select name="priority" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        <option value="">All Priorities</option>
+        <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>🔴 Urgent</option>
+        <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>🟠 High</option>
+        <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>🔵 Medium</option>
+        <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>🟢 Low</option>
+      </select>
+      {% if query or status_filter or priority_filter %}
+      <a href="{% url 'tasks:task_list' %}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if tasks %}
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      {% for task in tasks %}
+      <div style="padding:14px 20px;border-bottom:1px solid var(--color-gray-100);display:flex;align-items:center;gap:14px;">
+        <!-- Toggle Done -->
+        <form method="post" action="{% url 'tasks:task_update_status' task.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="{% if task.status == 'done' %}todo{% else %}done{% endif %}">
+          <button type="submit" title="Toggle" style="background:none;border:none;cursor:pointer;font-size:1.2rem;">
+            {% if task.status == 'done' %}✅{% else %}⬜{% endif %}
+          </button>
+        </form>
+        <!-- Task Title -->
+        <div style="flex:1;">
+          <a href="{{ task.get_absolute_url }}" style="font-weight:600;color:var(--color-gray-900);{% if task.status == 'done' %}text-decoration:line-through;color:var(--color-gray-400);{% endif %}">{{ task.title }}</a>
+          {% if task.project %}
+          <div style="font-size:0.75rem;color:var(--color-gray-500);margin-top:2px;">
+            <span class="project-color-dot" style="width:8px;height:8px;background:{{ task.project.color }};"></span>
+            {{ task.project.name }}
+          </div>
+          {% endif %}
+        </div>
+        <!-- Priority -->
+        <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        <!-- Status -->
+        <span class="badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+        <!-- Due date -->
+        {% if task.due_date %}
+        <span class="text-sm {% if task.is_overdue %}text-danger font-bold{% else %}text-muted{% endif %}">
+          📅 {{ task.due_date|date:"M j" }}
+        </span>
+        {% endif %}
+        <!-- Assigned to -->
+        {% if task.assigned_to %}
+        <span class="text-sm text-muted">👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username|truncatechars:12 }}</span>
+        {% endif %}
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+          <a href="{% url 'tasks:task_edit' task.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+          <a href="{% url 'tasks:task_delete' task.pk %}" class="btn btn-danger btn-sm">Del</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">✅</div>
+    <h3>No tasks found</h3>
+    <p>{% if query %}Try a different search.{% else %}Create your first task to get started.{% endif %}</p>
+    <a href="{% url 'tasks:task_create' %}" class="btn btn-primary mt-4">+ New Task</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

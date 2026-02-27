@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block meta_description %}BlogTask - Your Blog & Task Management Platform{% endblock %}">
+  <title>{% block title %}BlogTask Platform{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons (inline SVG-based via CSS unicode fallbacks) -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <!-- Brand -->
+        <a href="{% url 'home' %}" class="navbar-brand">
+          <div class="navbar-brand-icon">✦</div>
+          BlogTask
+        </a>
+
+        <!-- Main Nav Links -->
+        <div class="navbar-nav">
+          <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            🏠 Home
+          </a>
+          <a href="{% url 'blog:post_list' %}" class="nav-link {% if 'blog' in request.path %}active{% endif %}">
+            📝 Blog
+          </a>
+          {% if user.is_authenticated %}
+          <a href="{% url 'tasks:dashboard' %}" class="nav-link {% if 'tasks' in request.path %}active{% endif %}">
+            ✅ Tasks
+          </a>
+          <a href="{% url 'tasks:project_list' %}" class="nav-link">
+            📁 Projects
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Right Side -->
+        <div class="navbar-right">
+          {% if user.is_authenticated %}
+            <a href="{% url 'blog:post_create' %}" class="btn btn-primary btn-sm">
+              + New Post
+            </a>
+            <div class="dropdown">
+              <button class="dropdown-toggle">
+                <img src="{{ user.profile.get_avatar }}" alt="{{ user.username }}" class="navbar-avatar">
+                {{ user.username }}
+                ▾
+              </button>
+              <div class="dropdown-menu">
+                <a href="{% url 'accounts:profile' user.username %}" class="dropdown-item">👤 My Profile</a>
+                <a href="{% url 'blog:my_posts' %}" class="dropdown-item">📝 My Posts</a>
+                <a href="{% url 'tasks:dashboard' %}" class="dropdown-item">✅ My Tasks</a>
+                <a href="{% url 'accounts:profile_edit' %}" class="dropdown-item">⚙️ Settings</a>
+                {% if user.is_staff %}
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'admin:index' %}" class="dropdown-item">🛠 Admin</a>
+                {% endif %}
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'accounts:logout' %}" class="dropdown-item">🚪 Logout</a>
+              </div>
+            </div>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Login</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Sign Up</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MESSAGES ===== -->
+  {% if messages %}
+  <div class="container">
+    <div class="messages-container mt-4">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">
+        <span>
+          {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+        </span>
+        {{ message }}
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">✦ BlogTask</div>
+          <p class="footer-desc">Your all-in-one platform for publishing great content and managing tasks efficiently.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Blog</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'blog:post_list' %}">All Posts</a></li>
+            {% if user.is_authenticated %}
+            <li><a href="{% url 'blog:post_create' %}">Write a Post</a></li>
+            <li><a href="{% url 'blog:my_posts' %}">My Posts</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Tasks</div>
+          <ul class="footer-links">
+            {% if user.is_authenticated %}
+            <li><a href="{% url 'tasks:dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'tasks:project_list' %}">Projects</a></li>
+            <li><a href="{% url 'tasks:task_create' %}">New Task</a></li>
+            {% else %}
+            <li><a href="{% url 'accounts:login' %}">Login to access tasks</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 BlogTask Platform. Built with Django.</span>
+        <span>Made with ❤️</span>
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

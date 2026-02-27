@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Blog - BlogTask{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="content-grid">
+
+    <!-- Main Content -->
+    <div>
+      <div class="page-header">
+        <h1>📝 Blog</h1>
+        <p class="subtitle">Thoughts, tutorials, and updates</p>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="filter-bar">
+        <form method="get" action="" style="display:flex;gap:12px;flex:1;flex-wrap:wrap;">
+          <div class="search-bar" style="flex:1;min-width:200px;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search posts...">
+            <button type="submit">🔍</button>
+          </div>
+          <select name="category" class="form-control" style="width:auto;" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          {% if query or selected_category %}
+          <a href="{% url 'blog:post_list' %}" class="btn btn-secondary">Clear</a>
+          {% endif %}
+        </form>
+        {% if user.is_authenticated %}
+        <a href="{% url 'blog:post_create' %}" class="btn btn-primary">+ New Post</a>
+        {% endif %}
+      </div>
+
+      {% if posts %}
+      <div class="post-grid">
+        {% for post in posts %}
+        <div class="card card-hover post-card">
+          <div class="card-body">
+            {% if post.category %}
+            <span class="post-category">{{ post.category.name }}</span>
+            {% endif %}
+            <h3 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+            <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:25 }}</p>
+            <div class="post-meta">
+              <span class="post-meta-item">👤 <a href="{% url 'accounts:profile' post.author.username %}">{{ post.author.get_full_name|default:post.author.username }}</a></span>
+              <span class="post-meta-item">📅 {{ post.created_at|date:"M j, Y" }}</span>
+              <span class="post-meta-item">👁 {{ post.views_count }}</span>
+              <span class="post-meta-item">💬 {{ post.comments.count }}</span>
+            </div>
+          </div>
+          <div class="card-footer d-flex justify-between align-center">
+            <a href="{{ post.get_absolute_url }}" class="btn btn-outline btn-sm">Read →</a>
+            {% if user == post.author %}
+            <div class="d-flex gap-2">
+              <a href="{% url 'blog:post_edit' post.slug %}" class="btn btn-secondary btn-sm">Edit</a>
+              <a href="{% url 'blog:post_delete' post.slug %}" class="btn btn-danger btn-sm">Del</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if posts.has_other_pages %}
+      <div class="pagination">
+        {% if posts.has_previous %}
+        <a href="?page={{ posts.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="page-link">← Prev</a>
+        {% endif %}
+        {% for num in posts.paginator.page_range %}
+          {% if posts.number == num %}
+          <span class="page-link active">{{ num }}</span>
+          {% elif num > posts.number|add:'-3' and num < posts.number|add:'3' %}
+          <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}" class="page-link">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if posts.has_next %}
+        <a href="?page={{ posts.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="page-link">Next →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <h3>No posts found</h3>
+        <p>{% if query %}Try a different search term.{% else %}Be the first to write something!{% endif %}</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'blog:post_create' %}" class="btn btn-primary mt-4">Write a Post</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-body">
+          <div class="sidebar-section">
+            <div class="sidebar-title">Categories</div>
+            {% for cat in categories %}
+            <a href="{% url 'blog:category' cat.slug %}" class="sidebar-item">
+              <span>{{ cat.name }}</span>
+              <span class="sidebar-count">{{ cat.posts.count }}</span>
+            </a>
+            {% empty %}
+            <p class="text-muted text-sm">No categories yet.</p>
+            {% endfor %}
+          </div>
+          {% if user.is_authenticated %}
+          <div class="divider"></div>
+          <a href="{% url 'blog:post_create' %}" class="btn btn-primary w-full" style="justify-content:center;">+ Write a Post</a>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

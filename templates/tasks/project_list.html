@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Projects - BlogTask{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header d-flex justify-between align-center">
+    <div>
+      <h1>📁 Projects</h1>
+      <p class="subtitle">Organize your work into projects</p>
+    </div>
+    <a href="{% url 'tasks:project_create' %}" class="btn btn-primary">+ New Project</a>
+  </div>
+
+  {% if projects %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-5);">
+    {% for project in projects %}
+    <div class="card card-hover">
+      <div class="card-body">
+        <div class="d-flex justify-between align-center mb-3">
+          <div class="d-flex align-center gap-3">
+            <span class="project-color-dot" style="width:14px;height:14px;background:{{ project.color }};flex-shrink:0;"></span>
+            <h3 style="font-size:1.1rem;font-weight:700;color:var(--color-gray-900);">{{ project.name }}</h3>
+          </div>
+          {% if project.owner == user %}
+          <span class="badge badge-primary">Owner</span>
+          {% else %}
+          <span class="badge badge-gray">Member</span>
+          {% endif %}
+        </div>
+        {% if project.description %}
+        <p class="text-sm text-muted mb-4">{{ project.description|truncatewords:20 }}</p>
+        {% endif %}
+        <div class="d-flex justify-between text-sm text-muted mb-3">
+          <span>{{ project.task_count }} tasks</span>
+          <span>{{ project.completed_count }} completed</span>
+          <span>{{ project.members.count }} members</span>
+        </div>
+        {% if project.task_count > 0 %}
+        <div style="height:6px;background:var(--color-gray-200);border-radius:3px;margin-bottom:16px;">
+          <div style="height:100%;background:var(--color-success);border-radius:3px;width:{% widthratio project.completed_count project.task_count 100 %}%;transition:width 0.3s;"></div>
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-footer d-flex justify-between align-center">
+        <a href="{{ project.get_absolute_url }}" class="btn btn-primary btn-sm">View Tasks →</a>
+        {% if project.owner == user %}
+        <div class="d-flex gap-2">
+          <a href="{% url 'tasks:project_edit' project.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+          <a href="{% url 'tasks:project_delete' project.pk %}" class="btn btn-danger btn-sm">Del</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📁</div>
+    <h3>No projects yet</h3>
+    <p>Create your first project to organize tasks.</p>
+    <a href="{% url 'tasks:project_create' %}" class="btn btn-primary mt-4">Create Project</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

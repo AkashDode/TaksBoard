@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}BlogTask - Home{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Hero Banner -->
+  <div class="featured-banner">
+    <h1>Ideas meet<br>productivity</h1>
+    <p>A unified platform to publish your writing and manage your work — all in one place.</p>
+    <div class="d-flex gap-3 mt-4">
+      <a href="{% url 'blog:post_list' %}" class="btn btn-lg" style="background:white;color:var(--color-primary);font-weight:700;">
+        📖 Read Blog
+      </a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'tasks:dashboard' %}" class="btn btn-lg btn-outline" style="border-color:rgba(255,255,255,0.5);color:white;">
+          ✅ My Dashboard
+        </a>
+      {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-lg btn-outline" style="border-color:rgba(255,255,255,0.5);color:white;">
+          🚀 Get Started Free
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Categories -->
+  {% if categories %}
+  <div class="section-header">
+    <h2 class="section-title">Browse by Category</h2>
+    <a href="{% url 'blog:post_list' %}" class="btn btn-secondary btn-sm">View All →</a>
+  </div>
+  <div class="d-flex gap-3 mb-8" style="flex-wrap:wrap;">
+    {% for category in categories %}
+    <a href="{% url 'blog:category' category.slug %}" class="badge badge-primary" style="padding:8px 16px;font-size:0.85rem;">
+      {{ category.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Featured Posts -->
+  {% if featured_posts %}
+  <div class="section-header">
+    <h2 class="section-title">⭐ Featured Posts</h2>
+  </div>
+  <div class="post-grid mb-8">
+    {% for post in featured_posts %}
+    <div class="card card-hover post-card">
+      <div class="card-body">
+        {% if post.category %}
+        <span class="post-category">{{ post.category.name }}</span>
+        {% endif %}
+        <h3 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+        <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:25 }}</p>
+        <div class="post-meta">
+          <span class="post-meta-item">👤 {{ post.author.get_full_name|default:post.author.username }}</span>
+          <span class="post-meta-item">📅 {{ post.created_at|date:"M j, Y" }}</span>
+          <span class="post-meta-item">👁 {{ post.views_count }}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a href="{{ post.get_absolute_url }}" class="btn btn-outline btn-sm w-full" style="justify-content:center;">Read Post →</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Recent Posts -->
+  <div class="section-header">
+    <h2 class="section-title">📰 Recent Posts</h2>
+    <a href="{% url 'blog:post_list' %}" class="btn btn-secondary btn-sm">View All →</a>
+  </div>
+
+  {% if recent_posts %}
+  <div class="post-grid">
+    {% for post in recent_posts %}
+    <div class="card card-hover post-card">
+      <div class="card-body">
+        {% if post.category %}
+        <span class="post-category">{{ post.category.name }}</span>
+        {% endif %}
+        <h3 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+        <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:20 }}</p>
+        <div class="post-meta">
+          <span class="post-meta-item">👤 {{ post.author.get_full_name|default:post.author.username }}</span>
+          <span class="post-meta-item">📅 {{ post.created_at|date:"M j, Y" }}</span>
+          <span class="post-meta-item">💬 {{ post.comments.count }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📝</div>
+    <h3>No posts yet</h3>
+    <p>Be the first to publish something!</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'blog:post_create' %}" class="btn btn-primary mt-4">Write a Post</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

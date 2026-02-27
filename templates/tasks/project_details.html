@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} - BlogTask{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div class="d-flex justify-between align-center">
+      <div class="d-flex align-center gap-3">
+        <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:{{ project.color }};flex-shrink:0;"></span>
+        <div>
+          <h1>{{ project.name }}</h1>
+          {% if project.description %}<p class="subtitle">{{ project.description }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="d-flex gap-3">
+        <a href="{% url 'tasks:task_create_in_project' project.pk %}" class="btn btn-primary">+ Add Task</a>
+        {% if project.owner == user %}
+        <a href="{% url 'tasks:project_edit' project.pk %}" class="btn btn-secondary">Edit Project</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-grid mb-6">
+    <div class="stat-card">
+      <div class="stat-number">{{ project.task_count }}</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-info);">{{ grouped.in_progress.count }}</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-success);">{{ grouped.done.count }}</div>
+      <div class="stat-label">Done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-gray-500);">{{ project.members.count }}</div>
+      <div class="stat-label">Members</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <form method="get" class="d-flex gap-3" style="flex-wrap:wrap;">
+      <select name="status" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="todo" {% if status_filter == 'todo' %}selected{% endif %}>To Do</option>
+        <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+        <option value="review" {% if status_filter == 'review' %}selected{% endif %}>In Review</option>
+        <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Done</option>
+      </select>
+      <select name="priority" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        <option value="">All Priorities</option>
+        <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>🔴 Urgent</option>
+        <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>🟠 High</option>
+        <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>🔵 Medium</option>
+        <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>🟢 Low</option>
+      </select>
+      {% if status_filter or priority_filter %}
+      <a href="{{ project.get_absolute_url }}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Kanban view -->
+  {% if not status_filter and not priority_filter %}
+  <div class="kanban-board">
+    {% for col_status, col_label, col_color in "todo,📋 To Do,gray|in_progress,⚡ In Progress,info|review,👀 In Review,warning|done,✅ Done,success"|split:"|" %}
+    {% endfor %}
+    {% for col_key, col_tasks in grouped.items %}
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span class="kanban-column-title">
+          {% if col_key == 'todo' %}📋 To Do{% elif col_key == 'in_progress' %}⚡ In Progress{% elif col_key == 'review' %}👀 In Review{% else %}✅ Done{% endif %}
+        </span>
+        <span class="kanban-count">{{ col_tasks.count }}</span>
+      </div>
+      {% for task in col_tasks %}
+      <a href="{{ task.get_absolute_url }}" style="text-decoration:none;">
+        <div class="task-card {% if task.is_overdue %}overdue{% endif %}">
+          <div class="task-card-title">{{ task.title }}</div>
+          <div class="task-card-meta">
+            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+            {% if task.due_date %}<span>📅 {{ task.due_date|date:"M j" }}</span>{% endif %}
+          </div>
+          {% if task.assigned_to %}
+          <div class="text-xs text-muted mt-2">👤 {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</div>
+          {% endif %}
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-sm text-muted text-center" style="padding:1rem 0;">Empty</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- List view when filtered -->
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      {% for task in tasks %}
+      <div style="padding:14px 16px;border-bottom:1px solid var(--color-gray-100);display:flex;align-items:center;gap:12px;">
+        <form method="post" action="{% url 'tasks:task_update_status' task.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="{% if task.status == 'done' %}todo{% else %}done{% endif %}">
+          <button type="submit" style="background:none;border:none;cursor:pointer;font-size:1.1rem;" title="Toggle done">
+            {% if task.status == 'done' %}✅{% else %}⬜{% endif %}
+          </button>
+        </form>
+        <div style="flex:1;">
+          <a href="{{ task.get_absolute_url }}" class="font-semibold {% if task.status == 'done' %}text-muted{% endif %}" style="{% if task.status == 'done' %}text-decoration:line-through;{% endif %}">{{ task.title }}</a>
+        </div>
+        <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        <span class="badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+        {% if task.due_date %}<span class="text-sm {% if task.is_overdue %}text-danger{% else %}text-muted{% endif %}">{{ task.due_date|date:"M j" }}</span>{% endif %}
+      </div>
+      {% empty %}
+      <div class="empty-state"><p>No tasks match this filter.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} - BlogTask{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="content-grid">
+    <!-- Main -->
+    <div>
+      <div class="section-header mb-6">
+        <h2 class="section-title">📝 Posts by {{ profile_user.get_full_name|default:profile_user.username }}</h2>
+      </div>
+      {% if posts %}
+      <div class="post-grid">
+        {% for post in posts %}
+        <div class="card card-hover post-card">
+          <div class="card-body">
+            {% if post.category %}<span class="post-category">{{ post.category.name }}</span>{% endif %}
+            <h3 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+            <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:20 }}</p>
+            <div class="post-meta">
+              <span class="post-meta-item">📅 {{ post.created_at|date:"M j, Y" }}</span>
+              <span class="post-meta-item">👁 {{ post.views_count }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <h3>No published posts yet</h3>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-body text-center">
+          <img src="{{ profile_user.profile.get_avatar }}" alt="{{ profile_user.username }}"
+               style="width:96px;height:96px;border-radius:50%;margin:0 auto var(--space-4);border:3px solid var(--color-gray-200);">
+          <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:4px;">
+            {{ profile_user.get_full_name|default:profile_user.username }}
+          </h2>
+          <p class="text-muted text-sm mb-3">@{{ profile_user.username }}</p>
+          {% if profile_user.profile.bio %}
+          <p class="text-sm" style="color:var(--color-gray-600);line-height:1.6;margin-bottom:var(--space-4);">{{ profile_user.profile.bio }}</p>
+          {% endif %}
+          {% if profile_user.profile.location %}
+          <p class="text-sm text-muted mb-2">📍 {{ profile_user.profile.location }}</p>
+          {% endif %}
+          {% if profile_user.profile.website %}
+          <p class="text-sm mb-4"><a href="{{ profile_user.profile.website }}" target="_blank">🔗 Website</a></p>
+          {% endif %}
+          {% if user == profile_user %}
+          <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-sm w-full" style="justify-content:center;">Edit Profile</a>
+          {% endif %}
+        </div>
+        <div class="card-footer">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+            <div>
+              <div class="font-bold" style="color:var(--color-primary);">{{ posts.count }}</div>
+              <div class="text-xs text-muted">Posts</div>
+            </div>
+            <div>
+              <div class="font-bold" style="color:var(--color-primary);">{{ profile_user.date_joined|date:"Y" }}</div>
+              <div class="text-xs text-muted">Joined</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

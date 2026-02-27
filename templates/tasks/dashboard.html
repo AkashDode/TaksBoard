@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Task Dashboard - BlogTask{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header d-flex justify-between align-center">
+    <div>
+      <h1>✅ Task Dashboard</h1>
+      <p class="subtitle">Welcome back, {{ user.first_name|default:user.username }}!</p>
+    </div>
+    <div class="d-flex gap-3">
+      <a href="{% url 'tasks:project_create' %}" class="btn btn-secondary">+ New Project</a>
+      <a href="{% url 'tasks:task_create' %}" class="btn btn-primary">+ New Task</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ total_tasks }}</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-info);">{{ in_progress.count }}</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-success);">{{ completed_tasks }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-danger);">{{ overdue|length }}</div>
+      <div class="stat-label">Overdue</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--color-warning);">{{ projects.count }}</div>
+      <div class="stat-label">Projects</div>
+    </div>
+  </div>
+
+  <!-- Overdue Alert -->
+  {% if overdue %}
+  <div class="alert alert-warning mb-6">
+    ⚠️ You have <strong>{{ overdue|length }} overdue task(s)</strong>.
+    <a href="{% url 'tasks:task_list' %}?status=todo" class="font-bold" style="margin-left:8px;">View all →</a>
+  </div>
+  {% endif %}
+
+  <!-- Kanban Board -->
+  <div class="section-header mb-4">
+    <h2 class="section-title">My Tasks</h2>
+    <a href="{% url 'tasks:task_list' %}" class="btn btn-secondary btn-sm">View All →</a>
+  </div>
+
+  <div class="kanban-board mb-8">
+    <!-- To Do -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span class="kanban-column-title" style="color:var(--color-gray-600);">📋 To Do</span>
+        <span class="kanban-count">{{ todo.count }}</span>
+      </div>
+      {% for task in todo %}
+      <a href="{{ task.get_absolute_url }}" style="text-decoration:none;">
+        <div class="task-card {% if task.is_overdue %}overdue{% endif %}">
+          <div class="task-card-title">{{ task.title }}</div>
+          <div class="task-card-meta">
+            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+            {% if task.due_date %}<span>📅 {{ task.due_date|date:"M j" }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-sm text-muted text-center" style="padding:1rem;">All clear! 🎉</p>
+      {% endfor %}
+    </div>
+
+    <!-- In Progress -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span class="kanban-column-title" style="color:var(--color-info);">⚡ In Progress</span>
+        <span class="kanban-count">{{ in_progress.count }}</span>
+      </div>
+      {% for task in in_progress %}
+      <a href="{{ task.get_absolute_url }}" style="text-decoration:none;">
+        <div class="task-card">
+          <div class="task-card-title">{{ task.title }}</div>
+          <div class="task-card-meta">
+            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+            {% if task.project %}<span style="color:var(--color-gray-500);">{{ task.project.name|truncatechars:15 }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-sm text-muted text-center" style="padding:1rem;">Nothing in progress.</p>
+      {% endfor %}
+    </div>
+
+    <!-- In Review -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span class="kanban-column-title" style="color:var(--color-warning);">👀 In Review</span>
+        <span class="kanban-count">{{ in_review.count }}</span>
+      </div>
+      {% for task in in_review %}
+      <a href="{{ task.get_absolute_url }}" style="text-decoration:none;">
+        <div class="task-card">
+          <div class="task-card-title">{{ task.title }}</div>
+          <div class="task-card-meta">
+            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-sm text-muted text-center" style="padding:1rem;">Nothing to review.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Done -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span class="kanban-column-title" style="color:var(--color-success);">✅ Done</span>
+        <span class="kanban-count">{{ done.count }}</span>
+      </div>
+      {% for task in done %}
+      <a href="{{ task.get_absolute_url }}" style="text-decoration:none;">
+        <div class="task-card" style="opacity:0.7;">
+          <div class="task-card-title" style="text-decoration:line-through;color:var(--color-gray-500);">{{ task.title }}</div>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-sm text-muted text-center" style="padding:1rem;">Nothing done yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <div class="section-header mb-4">
+    <h2 class="section-title">📁 My Projects</h2>
+    <a href="{% url 'tasks:project_list' %}" class="btn btn-secondary btn-sm">All Projects →</a>
+  </div>
+
+  {% if projects %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-4);margin-bottom:var(--space-8);">
+    {% for project in projects %}
+    <a href="{{ project.get_absolute_url }}" style="text-decoration:none;">
+      <div class="card card-hover">
+        <div class="card-body">
+          <div class="d-flex align-center gap-3 mb-3">
+            <span class="project-color-dot" style="width:14px;height:14px;background:{{ project.color }};"></span>
+            <span class="font-bold" style="color:var(--color-gray-900);">{{ project.name }}</span>
+          </div>
+          {% if project.description %}
+          <p class="text-sm text-muted mb-3">{{ project.description|truncatewords:15 }}</p>
+          {% endif %}
+          <div class="d-flex justify-between text-sm text-muted">
+            <span>{{ project.task_count }} tasks</span>
+            <span>{{ project.completed_count }} done</span>
+          </div>
+          <!-- Progress Bar -->
+          {% if project.task_count > 0 %}
+          <div style="height:4px;background:var(--color-gray-200);border-radius:2px;margin-top:8px;">
+            <div style="height:100%;background:var(--color-success);border-radius:2px;width:{% widthratio project.completed_count project.task_count 100 %}%;"></div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📁</div>
+    <h3>No projects yet</h3>
+    <p>Create a project to organize your tasks.</p>
+    <a href="{% url 'tasks:project_create' %}" class="btn btn-primary mt-4">Create Project</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

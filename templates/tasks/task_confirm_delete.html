@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Delete Task - BlogTask{% endblock %}
+{% block content %}
+<div class="container" style="max-width:500px;">
+  <div class="card mt-8">
+    <div class="card-header"><h2>🗑 Delete Task</h2></div>
+    <div class="card-body">
+      <p class="mb-4">Are you sure you want to delete <strong>"{{ task.title }}"</strong>? This action cannot be undone.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+          <a href="{{ task.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

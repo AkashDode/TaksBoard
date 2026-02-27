@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} - BlogTask{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>📁 {{ category.name }}</h1>
+    {% if category.description %}<p class="subtitle">{{ category.description }}</p>{% endif %}
+  </div>
+  {% if posts %}
+  <div class="post-grid">
+    {% for post in posts %}
+    <div class="card card-hover post-card">
+      <div class="card-body">
+        <h3 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+        <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:20 }}</p>
+        <div class="post-meta">
+          <span class="post-meta-item">👤 {{ post.author.get_full_name|default:post.author.username }}</span>
+          <span class="post-meta-item">📅 {{ post.created_at|date:"M j, Y" }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📂</div>
+    <h3>No posts in this category yet</h3>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
